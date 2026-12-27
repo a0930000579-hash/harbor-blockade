@@ -893,6 +893,110 @@
     #menuCenter .mcDesc{font-size:12.5px;margin:3px 0 7px}
     #menuClose{padding:7px 16px;min-height:40px}
   }
+
+  /* ===== unified clean HUD: one translucent dark family, amber only as
+     accent, no competing frames; essentials on screen, rest in wheel ===== */
+  #vitalMain{background:rgba(10,14,16,.52)!important;clip-path:none;border-radius:10px;
+    border:1px solid rgba(255,255,255,.16)}
+  #avatarWrap{width:72px;height:72px;flex-basis:72px}
+  #avatarImg{inset:8px;width:56px;height:56px}
+  #hpRing{background:conic-gradient(#ffb347 100%,rgba(255,255,255,.14) 0)}
+  #compass{background:linear-gradient(90deg,transparent,rgba(10,14,16,.5) 20%,rgba(10,14,16,.5) 80%,transparent);
+    border-bottom:1px solid rgba(255,255,255,.22)}
+  #minimap{border:1.5px solid rgba(255,255,255,.35);border-radius:12px}
+  #locTxt{font-size:13px;letter-spacing:1px}
+  .tbtn{background-color:rgba(10,14,16,.4);border:1.5px solid rgba(255,255,255,.34);
+    box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  #btnFire{border-color:rgba(255,179,71,.85)}
+  #btnMenu{background:rgba(10,14,16,.5);border:1.5px solid rgba(255,179,71,.7)}
+  body .slot{background:rgba(10,14,16,.46)!important;border:1px solid rgba(255,255,255,.24)!important;
+    border-radius:8px}
+  body .slot.sel{border-color:#ffb347!important;background:rgba(120,66,16,.5)!important}
+  #autoState{top:calc(env(safe-area-inset-top,0px) + 44px);background:rgba(8,20,14,.58);
+    border:1px solid rgba(87,217,163,.5);font-size:13px;padding:4px 16px}
+  #objective{background:rgba(10,14,16,.46)!important;border-radius:8px;
+    border:1px solid rgba(255,255,255,.14)}
+  #killFeed div{background:rgba(10,14,16,.4);border-radius:6px}
+  .tm{background:rgba(10,14,16,.4);border-radius:6px}
+  #toast{background:rgba(10,14,16,.72);border:1px solid rgba(255,179,71,.5);border-radius:8px}
+  @media (orientation:landscape) and (max-height:500px), (orientation:portrait) and (pointer:coarse){
+    #autoState{top:calc(env(safe-area-inset-top,0px) + 40px)}
+    #avatarWrap{width:64px;height:64px;flex-basis:64px}
+    #avatarImg{inset:7px;width:50px;height:50px}
+  }
+
+  /* ===== HUD redo (844x390 stage): small translucent edge controls,
+     compact info, generous centre. Every element has its own cell —
+     nothing overlaps the minimap, the vitals, or the crosshair. ===== */
+  #timerBar{display:none!important}
+  .tbtn{background-size:58%!important;background-repeat:no-repeat!important;
+    background-position:center 42%!important;font-size:11px!important;
+    align-items:flex-end!important;padding-bottom:5px!important;opacity:.92}
+  #btnFire{background-size:64%!important}
+  @media (orientation:landscape) and (max-height:500px), (orientation:portrait) and (pointer:coarse){
+    /* top-left: compact vitals */
+    #vitals{top:8px!important;left:10px!important;transform:none!important;gap:7px!important}
+    #avatarWrap{width:50px!important;height:50px!important;flex-basis:50px!important}
+    #avatarImg{inset:6px!important;width:38px!important;height:38px!important}
+    #lvlBadge{min-width:24px;height:18px;font-size:11px;bottom:-3px}
+    #vitalMain{width:168px!important;padding:5px 9px 6px!important}
+    #charLine{font-size:13px!important;letter-spacing:1px}
+    #hpRow{margin-top:3px;gap:7px}
+    #hpBarWrap{height:9px}
+    #hpNum{font-size:16px!important}
+    .vitalLbl{font-size:11px}
+    #armorRow{margin-top:3px}
+    #armorBarWrap{height:6px}
+    #armorNum{font-size:12px;min-width:32px}
+    #xpRow{margin-top:3px}
+    #xpBarWrap{height:5px}
+    #xpNum{font-size:11px;min-width:30px}
+    #objective{top:74px!important;left:10px!important;max-width:225px!important;
+      font-size:12px!important;padding:3px 9px!important}
+    #teammates{top:122px!important;left:10px!important;transform:scale(.82)!important;
+      transform-origin:top left}
+    /* top-centre: compass + auto pill, one column, no stacking collisions */
+    #compass{top:6px!important;width:230px!important;height:22px!important}
+    #compassStrip{font-size:11px;line-height:22px}
+    #autoState{top:34px!important;max-width:44vw;font-size:12px;padding:3px 14px}
+    #banner{top:20%}
+    /* top-right: minimap + menu, clear of the button cluster */
+    #mapWrap{top:8px!important;right:10px!important;width:86px!important}
+    #locTxt{font-size:11px;letter-spacing:0;margin-bottom:2px;white-space:normal;line-height:1.3}
+    #minimap{width:84px!important;height:84px!important;border-radius:10px}
+    #btnMenu{top:8px!important;right:104px!important;width:42px!important;height:42px!important;
+      font-size:12px}
+    #killFeed{top:112px!important;right:10px!important}
+    #killFeed div{font-size:12px;padding:2px 8px}
+    /* bottom-left: joystick */
+    #joyBase{left:14px!important;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)!important;
+      width:98px!important;height:98px!important;opacity:.9}
+    #joyKnob{width:44px!important;height:44px!important}
+    /* bottom-right cluster: arc of small buttons around one fire button */
+    #btnFire{right:14px!important;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)!important;
+      width:76px!important;height:76px!important;font-size:13px!important}
+    #btnAds{right:100px!important;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px)!important;
+      width:52px!important;height:52px!important}
+    #btnJump{right:22px!important;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 100px)!important;
+      width:48px!important;height:48px!important}
+    #btnReload{right:80px!important;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 84px)!important;
+      width:48px!important;height:48px!important}
+    #btnCrouch{right:138px!important;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 66px)!important;
+      width:44px!important;height:44px!important}
+    body #btnAbility{right:24px!important;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 158px)!important;
+      width:44px!important;height:44px!important}
+    /* bottom-centre: ammo over weapon slots, compact */
+    body #ammoBox{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 56px)!important}
+    body #ammoNum{font-size:24px!important}
+    #ammoMode{font-size:10px!important;letter-spacing:1px}
+    #reloadHint{font-size:11px;height:14px}
+    body #slotBar{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px)!important;gap:5px}
+    body .slot{width:56px!important;height:42px!important}
+    .slot img{height:24px!important}
+    .slot span{font-size:11px;line-height:16px}
+    #btnInteract{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px)!important}
+    #toast{bottom:30%;font-size:12px}
+  }
 </style>
 </head>
 <body class="pregame">
@@ -1075,10 +1179,12 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 renderer.info.autoReset=false;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.13;
+renderer.toneMappingExposure=1.06;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 var scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0xc2b096,0.00215);
+/* one unified dusk grade: fog colour = sky horizon colour, so distant
+   terrain melts into the sky instead of ending at a visible seam */
+scene.fog=new THREE.FogExp2(0xc9b294,0.00185);
 var camera=new THREE.PerspectiveCamera(72,1,0.08,2800);
 scene.add(camera);
 var isSoftwareGL=false;
@@ -1105,9 +1211,9 @@ var skyMat=new THREE.ShaderMaterial({
     'varying vec3 vDir; uniform vec3 sunDir;',
     'void main(){',
     ' float h=clamp(vDir.y,-0.08,1.0);',
-    ' vec3 horizon=vec3(1.10,0.88,0.64);',
-    ' vec3 mid=vec3(0.72,0.76,0.80);',
-    ' vec3 zen=vec3(0.34,0.50,0.68);',
+    ' vec3 horizon=vec3(0.99,0.80,0.58);',
+    ' vec3 mid=vec3(0.62,0.70,0.78);',
+    ' vec3 zen=vec3(0.26,0.42,0.62);',
     ' vec3 col=mix(horizon,mid,smoothstep(0.0,0.22,h));',
     ' col=mix(col,zen,smoothstep(0.18,0.75,h));',
     ' float s=max(dot(normalize(vDir),sunDir),0.0);',
@@ -1126,7 +1232,7 @@ var skyMat=new THREE.ShaderMaterial({
 });
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(760,32,18),skyMat));
 
-var sun=new THREE.DirectionalLight(0xffd2a0,3.9);
+var sun=new THREE.DirectionalLight(0xffc184,3.6);
 sun.position.set(-72,50,-35);
 sun.castShadow=true;
 sun.shadow.mapSize.set(isSoftwareGL?512:(isTouch?1024:2048),isSoftwareGL?512:(isTouch?1024:2048));
@@ -1135,10 +1241,10 @@ sun.shadow.camera.top=40;sun.shadow.camera.bottom=-40;
 sun.shadow.camera.near=10;sun.shadow.camera.far=280;
 sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.03;
 scene.add(sun);scene.add(sun.target);
-scene.add(new THREE.HemisphereLight(0xbccfdd,0x5d5040,0.42));
-var fill=new THREE.DirectionalLight(0xffd9ae,0.30); /* warm rim from the sea side: no black silhouettes */
+scene.add(new THREE.HemisphereLight(0xa9c2d8,0x66543e,0.5));
+var fill=new THREE.DirectionalLight(0xffd9ae,0.16); /* warm rim from the sea side: no black silhouettes */
 fill.position.set(80,30,46);scene.add(fill);
-var bounce=new THREE.DirectionalLight(0xc8d2d8,0.24);
+var bounce=new THREE.DirectionalLight(0xc8d2d8,0.13);
 bounce.position.set(30,40,-80);scene.add(bounce);
 
 /* ===== textures / materials ===== */
@@ -1188,10 +1294,10 @@ function pbr(name,rx,ry,opts){
     roughnessMap:roughTex,
     /* occlusion comes from baked vertex gradients + contact shadows;
        roughness maps are too dark to reuse as aoMap (crushed albedo) */
-    bumpMap:detailTex,bumpScale:opts.bump!=null?opts.bump:0.22,
+    bumpMap:detailTex,bumpScale:opts.bump!=null?opts.bump:0.07,
     roughness:opts.rough!=null?opts.rough:0.94,metalness:opts.metal||0,
-    envMapIntensity:opts.env!=null?opts.env:0.8,
-    normalScale:new THREE.Vector2(opts.ns||1.35,opts.ns||1.35)
+    envMapIntensity:opts.env!=null?opts.env:0.55,
+    normalScale:new THREE.Vector2(opts.ns||1.0,opts.ns||1.0)
   });
   if(opts.color)m.color.set(opts.color);
   if(opts.vcol)m.vertexColors=true;
@@ -3208,14 +3314,15 @@ function buildRifle(kind){
     gbox(g,0.02,0.035,0.03,gunMetal,0,0.068,-0.08);
     gbox(g,0.02,0.035,0.03,gunMetal,0,0.068,0.05);
   }else if(kind!=='AK'){
-    /* square holographic sight window, like reference */
-    gbox(g,0.05,0.028,0.09,gunMetal,0,0.088,0.03);
-    gbox(g,0.01,0.062,0.05,gunMetal,-0.038,0.124,0.03);
-    gbox(g,0.01,0.062,0.05,gunMetal,0.038,0.124,0.03);
-    gbox(g,0.086,0.011,0.05,gunMetal,0,0.158,0.03);
-    gbox(g,0.096,0.016,0.055,gunDark,0,0.094,0.03);
-    var glass=new THREE.Mesh(new THREE.PlaneGeometry(0.064,0.052),
-      new THREE.MeshStandardMaterial({color:0xaecdd8,transparent:true,opacity:0.2,roughness:0.05,metalness:0.5,side:THREE.DoubleSide}));
+    /* compact holographic sight: thin housing, mostly glass, so ADS
+       frames the target instead of walling off the centre of the screen */
+    gbox(g,0.042,0.022,0.08,gunMetal,0,0.09,0.03);
+    gbox(g,0.006,0.05,0.042,gunMetal,-0.03,0.122,0.03);
+    gbox(g,0.006,0.05,0.042,gunMetal,0.03,0.122,0.03);
+    gbox(g,0.066,0.007,0.042,gunMetal,0,0.15,0.03);
+    gbox(g,0.07,0.012,0.048,gunDark,0,0.098,0.03);
+    var glass=new THREE.Mesh(new THREE.PlaneGeometry(0.054,0.044),
+      new THREE.MeshStandardMaterial({color:0xaecdd8,transparent:true,opacity:0.1,roughness:0.05,metalness:0.5,side:THREE.DoubleSide}));
     glass.position.set(0,0.126,0.032);g.add(glass);
     var retC=document.createElement('canvas');retC.width=retC.height=128;
     var rg=retC.getContext('2d');rg.strokeStyle='rgba(255,42,26,0.95)';rg.lineWidth=5;
@@ -3923,7 +4030,7 @@ var player={
   weaponName:'T91',weaponKind:'T91',droppedWeapon:null, /* {name,kind,durability} */
   abilityCd:0,bobT:0,recoil:0,spreadBloom:0
 };
-var viewGun=null,viewGunBase=new THREE.Vector3(0.165,-0.165,-0.54);
+var viewGun=null,viewGunBase=new THREE.Vector3(0.185,-0.185,-0.6);
 var muzzleFlash=null,muzzleLight=null;
 function buildViewGun(kind){
   if(viewGun)camera.remove(viewGun);
@@ -4009,6 +4116,7 @@ function buildViewGun(kind){
   if(viewGun.userData.pumpGroup)
     viewGun.userData.pumpBase=viewGun.userData.pumpGroup.position.clone();
   viewGun.position.copy(viewGunBase);
+  viewGun.scale.setScalar(0.85); /* smaller in frame: sight no longer blocks centre */
   mergeNodeMeshes(viewGun); /* ~90 near-camera meshes -> per-material draws; mag/charge stay animated */
   viewGun.traverse(function(o){if(o.isMesh){o.castShadow=false;o.frustumCulled=false;}});
   camera.add(viewGun);
@@ -6320,9 +6428,17 @@ var autoMove=0,autoSide=0;
    缺彈補給 撿拾優先稀有 卡牆換路 被圍繞位 ===== */
 var autoBrain=null;
 function resetAutoBrain(){
-  autoBrain={mode:'巡邏',reason:'',target:null,thinkT:0,orbitDir:1,orbitT:3,
+  autoBrain={mode:'巡邏',reason:'',target:null,thinkT:0,orbitDir:1,orbitT:5,
     stuckT:0,lastPos:null,escapeT:0,escapeDir:1,detour:null,detourT:0,stuckN:0,
-    wander:null,wanderT:0,medCd:0,supplyCd:0,relocateCd:0,pillT:0,lastMode:''};
+    wander:null,wanderT:0,medCd:0,supplyCd:0,relocateCd:0,pillT:0,lastMode:'',
+    /* smooth control state: desired input is eased, never snapped, so the
+       bot glides instead of jittering between directions every frame */
+    wantMove:0,wantSide:0,yawVel:0,pitchVel:0,orbitAmt:0,lockT:0,
+    burstLeft:0,burstPause:0,scan:null,scanT:0,avoiding:false,
+    lootItem:null,lootCommitT:0,tgtVelX:0,tgtVelZ:0,tgtLastX:0,tgtLastZ:0,
+    losT:0,losClear:false,aimErr:9,shots:0,
+    /* strict state machine: 巡邏路線 -> 鎖定打到死 -> 撿掉落 -> 下一隻 */
+    phase:'巡邏',route:[],routeIdx:0,routeSite:'',afterKillT:0};
 }
 resetAutoBrain();
 var autoState={on:false,mode:'關閉',reason:'',target:'',targetLv:0,dist:0,threat:0,
@@ -6334,6 +6450,8 @@ function autoSetMode(mode,reason){
 }
 function autoPill(){
   var b=autoBrain;
+  if(b.pillT>0)return; /* DOM write at most ~4x/s, not every frame */
+  b.pillT=0.25;
   autoState.on=!!save.sys.autoAssist;
   autoState.hpFrac=Math.round(player.hp/player.maxHp*100)/100;
   autoState.ammo=player.ammo;autoState.reserve=player.reserve;
@@ -6342,25 +6460,70 @@ function autoPill(){
   autoState.targetLv=b.target&&!b.target.dead?b.target.level:0;
   autoState.dist=b.target&&!b.target.dead?
     Math.round(b.target.pos.distanceTo(player.pos)):0;
+  autoState.pitch=Math.round(player.pitch*1000)/1000;
+  autoState.aimErrDeg=Math.round(b.aimErr*57.3*10)/10;
+  autoState.shots=b.shots;
+  autoState.speed=Math.round(Math.hypot(player.vel.x,player.vel.z)*10)/10;
+  autoState.pos=[Math.round(player.pos.x),Math.round(player.pos.z)];
+  autoState.phase=b.phase;autoState.routeIdx=b.routeIdx;
+  autoState.lockSec=Math.round(b.lockT*10)/10;
   var txt='託管 · '+b.mode+(b.reason?' · '+b.reason:'');
   if(autoStateEl&&autoStateEl.textContent!==txt)autoStateEl.textContent=txt;
 }
 function autoSteer(dirX,dirZ,scale){
   /* world-space desired direction -> forward/side inputs relative to facing,
-     so the bot can backpedal / orbit / flee while still facing the threat */
-  var len=Math.hypot(dirX,dirZ);
-  if(len<0.001){autoMove=0;autoSide=0;return;}
+     so the bot can backpedal / orbit / flee while still facing the threat.
+     Only records the DESIRED input; autoApplySteer eases the real input
+     toward it, which is what stops the old snap-turn jitter. */
+  var b=autoBrain,len=Math.hypot(dirX,dirZ);
+  if(len<0.001){b.wantMove=0;b.wantSide=0;return;}
   var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   var rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
-  autoMove=clamp((dirX*fx+dirZ*fz)/len,-1,1)*scale;
-  autoSide=clamp((dirX*rx+dirZ*rz)/len,-1,1)*scale;
+  b.wantMove=clamp((dirX*fx+dirZ*fz)/len,-1,1)*scale;
+  b.wantSide=clamp((dirX*rx+dirZ*rz)/len,-1,1)*scale;
 }
-function autoFace(x,z,dt,rate){
+function autoApplySteer(dt){
+  var b=autoBrain;
+  /* critically-damped approach: fast enough to react, smooth enough to
+     read as one continuous path instead of per-frame direction flips */
+  var k=1-Math.exp(-dt*5.2);
+  autoMove+=(b.wantMove-autoMove)*k;
+  autoSide+=(b.wantSide-autoSide)*k;
+  if(Math.abs(autoMove)<0.004)autoMove=0;
+  if(Math.abs(autoSide)<0.004)autoSide=0;
+}
+function autoFace(x,z,dt,rate,aimY){
+  /* proportional yaw+pitch servo with eased angular velocity.
+     Pitch matters: every shot kicks pitch up, and the old yaw-only aim
+     let the muzzle climb into the sky during a burst (亂打的主因). */
+  var b=autoBrain;
   var dx=x-player.pos.x,dz=z-player.pos.z,dist=Math.hypot(dx,dz);
   var wantYaw=Math.atan2(-dx,-dz),dyaw=wantYaw-player.yaw;
   while(dyaw>Math.PI)dyaw-=Math.PI*2;while(dyaw<-Math.PI)dyaw+=Math.PI*2;
-  player.yaw+=clamp(dyaw,-(rate||3.6)*dt,(rate||3.6)*dt);
-  return {dist:dist,dyaw:dyaw};
+  var maxRate=rate||3.6;
+  var wantVel=clamp(dyaw*7,-maxRate,maxRate);
+  b.yawVel+=(wantVel-b.yawVel)*(1-Math.exp(-dt*11));
+  player.yaw+=b.yawVel*dt;
+  var wantPitch=aimY==null?-0.015:Math.atan2(aimY-player.eyeH,Math.max(dist,0.6));
+  var dpitch=wantPitch-player.pitch;
+  var wantPVel=clamp(dpitch*9,-maxRate*0.75,maxRate*0.75);
+  b.pitchVel+=(wantPVel-b.pitchVel)*(1-Math.exp(-dt*13));
+  player.pitch=clamp(player.pitch+b.pitchVel*dt,-1.2,1.2);
+  return {dist:dist,dyaw:dyaw,dpitch:dpitch};
+}
+function autoAimPoint(t,dt){
+  /* chest-height aim point with a short lead from the target's tracked
+     velocity, so strafing enemies are tracked instead of chased */
+  var b=autoBrain;
+  if(dt>0&&b.tgtLastX!==0){
+    var ivx=(t.pos.x-b.tgtLastX)/dt,ivz=(t.pos.z-b.tgtLastZ)/dt;
+    var kk=1-Math.exp(-dt*6);
+    b.tgtVelX+=(clamp(ivx,-7,7)-b.tgtVelX)*kk;
+    b.tgtVelZ+=(clamp(ivz,-7,7)-b.tgtVelZ)*kk;
+  }
+  b.tgtLastX=t.pos.x;b.tgtLastZ=t.pos.z;
+  var d=t.pos.distanceTo(player.pos),lead=clamp(d/160,0.03,0.22);
+  return {x:t.pos.x+b.tgtVelX*lead,z:t.pos.z+b.tgtVelZ*lead,y:1.28};
 }
 function autoPointBlocked(x,z){
   var near=collidersNear(x,z);
@@ -6380,14 +6543,20 @@ function autoNearestTown(){
 function autoThreatScan(){
   /* enemies that can actually hurt us soon + pack density around a point */
   var list=[],centroid={x:0,z:0,w:0},near=0,alertNear=0;
+  var enemies=[];
   npcs.forEach(function(n){
     if(n.side!=='enemy'||n.dead)return;
     var d=n.pos.distanceTo(player.pos);
     if(d>150)return;
-    var pack=0;
-    npcs.forEach(function(m){
-      if(m!==n&&m.side==='enemy'&&!m.dead&&m.pos.distanceTo(n.pos)<15)pack++;
-    });
+    enemies.push({n:n,d:d});
+  });
+  enemies.forEach(function(e){
+    var n=e.n,d=e.d,pack=0;
+    for(var i=0;i<enemies.length;i++){
+      var m=enemies[i].n;if(m===n)continue;
+      var pdx=m.pos.x-n.pos.x,pdz=m.pos.z-n.pos.z;
+      if(pdx*pdx+pdz*pdz<225)pack++;
+    }
     list.push({n:n,d:d,pack:pack});
     if(d<26){near++;if(n.alert>0.4)alertNear++;
       var w=(26-d)/26*(n.boss?3:(n.tier==='commander'?2.2:(n.tier==='elite'?1.6:1)));
@@ -6421,9 +6590,17 @@ function autoTargetScore(e,hpFrac,totalAmmo){
   if(n.role==='sniper'&&e.d>45)score-=14;     /* sniper duel at range is bad */
   if(strong)score-=26;
   if(autoBrain.target===n)score+=14;          /* stickiness, no target thrash */
-  var eye=player.pos.clone();eye.y=player.eyeH;
-  var tp=n.pos.clone();tp.y=1.25;
-  if(losBlocked(eye,tp))score-=20;            /* prefer a clear shot */
+  if(e.d<80){
+    /* LOS raycasts are the expensive part: cache per enemy for 0.45s */
+    var nowS=performance.now()/1000;
+    if(!n._losT||nowS-n._losT>0.45){
+      n._losT=nowS;
+      var eye=player.pos.clone();eye.y=player.eyeH;
+      var tp=n.pos.clone();tp.y=1.25;
+      n._losBlocked=losBlocked(eye,tp);
+    }
+    if(n._losBlocked)score-=48;               /* strongly prefer a clear shot */
+  }
   return score;
 }
 function autoLootScore(it,hpFrac,totalAmmo){
@@ -6438,7 +6615,16 @@ function autoLootScore(it,hpFrac,totalAmmo){
   return {score:v-d*1.15,d:d};
 }
 function updateAutoAssist(dt){
-  autoMove=0;autoSide=0;
+  var b=autoBrain;
+  b.wantMove=0;b.wantSide=0;
+  b.pillT=Math.max(0,b.pillT-dt);
+  b.burstPause=Math.max(0,b.burstPause-dt);
+  b.lootCommitT=Math.max(0,b.lootCommitT-dt);
+  b.afterKillT=Math.max(0,b.afterKillT-dt);
+  updateAutoAssistInner(dt);
+  autoApplySteer(dt); /* ease real input toward desired, every branch */
+}
+function updateAutoAssistInner(dt){
   var b=autoBrain;
   b.medCd=Math.max(0,b.medCd-dt);b.supplyCd=Math.max(0,b.supplyCd-dt);
   b.relocateCd=Math.max(0,b.relocateCd-dt);
@@ -6452,7 +6638,11 @@ function updateAutoAssist(dt){
   if(manual){autoSetMode('手動接管','放開後繼續託管');autoPill();return;}
   var hpFrac=player.hp/player.maxHp;
   var totalAmmo=player.ammo+player.reserve;
-  var scan=autoThreatScan();
+  /* threat scan at ~7Hz, cached between thinks: the old per-frame O(n^2)
+     scan + LOS rays were a real frame-time cost (不流暢) */
+  b.scanT-=dt;
+  if(!b.scan||b.scanT<=0){b.scanT=0.15;b.scan=autoThreatScan();}
+  var scan=b.scan;
   autoState.threat=scan.near;
   var town=autoNearestTown();
   /* --- consumables / reload judgement --- */
@@ -6471,6 +6661,7 @@ function updateAutoAssist(dt){
   var mustRetreat=hpFrac<0.27||(hpFrac<0.42&&save.bag.medkit<=0&&scan.alertNear>=1)||
     (player.bleed&&hpFrac<0.4&&save.bag.medkit<=0);
   if(mustRetreat){
+    b.target=null;b.burstLeft=0;b.phase='撤退';
     autoSetMode('撤退回城','血量 '+Math.round(hpFrac*100)+'%'+(save.bag.medkit<=0?'·沒醫療包':''));
     if(town.dist<30&&b.supplyCd<=0){
       b.supplyCd=3;returnToTown();
@@ -6513,6 +6704,7 @@ function updateAutoAssist(dt){
   b.thinkT-=dt;
   var best=null,bestScore=-1e18,bestEntry=null,avoid=null,avoidD=1e9;
   scan.list.forEach(function(e){
+    if(b.blacklist&&b.blacklist.n===e.n&&performance.now()/1000<b.blacklist.until)return;
     var sc=autoTargetScore(e,hpFrac,totalAmmo);
     if(sc<=-1e8){
       if(e.d<avoidD){avoidD=e.d;avoid=e;}
@@ -6520,17 +6712,31 @@ function updateAutoAssist(dt){
     }
     if(sc>bestScore){bestScore=sc;best=e.n;bestEntry=e;}
   });
-  if(b.thinkT<=0||!b.target||b.target.dead){
-    b.thinkT=0.35;b.target=best;
-  }else if(best&&best!==b.target&&bestScore>autoTargetScore(
-      scan.list.filter(function(e){return e.n===b.target;})[0]||{n:b.target,d:999,pack:0},
-      hpFrac,totalAmmo)+34){
-    b.target=best; /* only switch for a clearly better / urgent target */
+  /* strict lock: one target until it dies. No score-based switching, no
+     urgent switching — the lock only ends on death (then loot phase),
+     losing the target beyond 160m, or survival retreat/avoid above. */
+  b.lockT+=dt;
+  if(b.target&&b.target.dead){
+    b.target=null;b.burstLeft=0;b.afterKillT=7;b.phase='撿掉落';
+  }
+  var curEntry=null;
+  for(var ci=0;ci<scan.list.length;ci++)
+    if(scan.list[ci].n===b.target){curEntry=scan.list[ci];break;}
+  if(b.target&&(!curEntry||curEntry.d>160)){
+    b.target=null;b.burstLeft=0; /* lost it: back to patrol, re-pick fresh */
+  }
+  if(!b.target&&b.afterKillT<=0&&best){
+    b.target=best;b.lockT=0;b.tgtLastX=0;b.burstLeft=0;b.phase='戰鬥';
   }
   var target=b.target&&!b.target.dead?b.target:null;
   var targetD=target?target.pos.distanceTo(player.pos):1e9;
   /* --- 4. avoid elite / boss / over-level threat that is close --- */
-  if(avoid&&avoidD<30&&(!target||avoidD<targetD-6||avoid.n.alert>0.5)){
+  /* hysteresis: start avoiding at 26m, keep avoiding until 40m clear,
+     so the bot does not flip-flop fight/flee at the boundary */
+  if(avoid&&avoidD<26)b.avoiding=true;
+  if(!avoid||avoidD>40)b.avoiding=false;
+  if(b.avoiding&&avoid&&(!target||avoidD<targetD-6||avoid.n.alert>0.5)){
+    b.target=null;b.burstLeft=0;b.phase='避開強敵';
     var an=avoid.n;
     autoSetMode(an.boss?'避開首領':(an.tier==='elite'||an.tier==='commander'?'避開精英':'避開高等怪'),
       an.name+' Lv.'+an.level);
@@ -6553,15 +6759,27 @@ function updateAutoAssist(dt){
     if(r.score>lootBest){lootBest=r.score;loot=it;lootD=r.d;}
   });
   var enemyClose=scan.alertNear>0&&scan.list.some(function(e){return e.d<17&&e.n.alert>0.4;});
-  var lootWorth=loot&&(lootBest>26)&&
+  /* commit to a chosen pickup for 2.5s instead of re-deciding every frame
+     (loot/target ping-pong read as 亂走); fight first when a target is
+     already inside our range band unless the drop is rare and at our feet */
+  if(b.lootItem&&!b.lootItem.taken&&b.lootCommitT>0&&hpFrac>0.35){
+    loot=b.lootItem;lootD=player.pos.distanceTo(loot.pos);
+    lootBest=Math.max(lootBest,40);
+  }
+  /* after a kill the loot phase comes first: lower bar, wider net, and no
+     new target is locked until drops are collected or none remain */
+  var lootWorth=loot&&(b.afterKillT>0?lootBest>4&&lootD<48:lootBest>26)&&
     (!enemyClose||loot.type==='lost'||loot.type==='weapon')&&
     (!surrounded||lootD<6)&&
-    (!target||targetD>34||lootBest>72);
+    (!target||targetD>40||(lootBest>72&&lootD<9));
+  if(b.afterKillT>0&&!lootWorth){b.afterKillT=0;b.phase='巡邏';}
+  if(lootWorth&&b.lootItem!==loot){b.lootItem=loot;b.lootCommitT=2.5;}
   if(lootWorth){
     autoSetMode(loot.type==='lost'||loot.type==='weapon'?'撿稀有掉落':'撿拾補給',loot.label);
-    var lf=autoFace(loot.pos.x,loot.pos.z,dt,4);
-    if(lootD<2.5){nearLoot=loot;tryInteract();autoPill();return;}
-    autoSteer(loot.pos.x-player.pos.x,loot.pos.z-player.pos.z,0.92);
+    var lf=autoFace(loot.pos.x,loot.pos.z,dt,3.4);
+    if(lootD<2.5){nearLoot=loot;tryInteract();b.lootItem=null;autoPill();return;}
+    autoSteer(loot.pos.x-player.pos.x,loot.pos.z-player.pos.z,
+      clamp(lootD/9,0.38,0.92)); /* ease in, no overshoot circling */
     player.sprint=lootD>30&&player.stamina>10;player.ads=false;
     autoStuck(dt,0.92);
     autoPill();return;
@@ -6572,16 +6790,40 @@ function updateAutoAssist(dt){
     if(hpFrac<0.55)desired+=6;
     if(target.tier==='elite'||target.tier==='commander')desired+=7;
     if(target.role==='sniper')desired=Math.min(desired,22);
+    /* orbit direction flips rarely and the strafe amount eases through
+       zero, so repositioning reads as a deliberate arc, not a zigzag */
     b.orbitT-=dt;
-    if(b.orbitT<=0){b.orbitT=rand(2.4,4.2);b.orbitDir*=-1;}
-    var face=autoFace(target.pos.x,target.pos.z,dt,4.4);
+    if(b.orbitT<=0&&b.burstLeft<=0){b.orbitT=rand(4.5,7);b.orbitDir*=-1;}
+    var aim=autoAimPoint(target,dt);
+    var face=autoFace(aim.x,aim.z,dt,3.8,aim.y);
+    b.aimErr=Math.hypot(face.dyaw,face.dpitch);
     var dx=target.pos.x-player.pos.x,dz=target.pos.z-player.pos.z;
     var dl=Math.hypot(dx,dz)||1,ux=dx/dl,uz=dz/dl;
-    var radial=0;
-    if(targetD>desired+3)radial=0.92;
-    else if(targetD<desired-5)radial=-0.72;
-    var orbit=(targetD<desired+9)?0.62*b.orbitDir:0.18*b.orbitDir;
-    var mx=ux*radial+(-uz)*orbit,mz=uz*radial+ux*orbit;
+    /* proportional range control with a deadband: glide into the band
+       and settle, instead of bang-bang charge/stop/backpedal */
+    var rangeErr=targetD-desired;
+    var radial=Math.abs(rangeErr)<1.4?0:clamp(rangeErr/8,-0.68,0.94);
+    var orbitWant=(targetD<desired+10&&Math.abs(rangeErr)<9)?0.42*b.orbitDir:0.1*b.orbitDir;
+    /* target behind cover: stop pushing into the wall, strafe along it
+       to regain line of sight; flip side once, and if cover still blocks
+       after ~7s total, drop the lock and blacklist that enemy briefly
+       instead of hugging a wall forever */
+    if(target._losBlocked&&targetD>desired-4){
+      b.losBlockedT=(b.losBlockedT||0)+dt;
+      b.losTotalT=(b.losTotalT||0)+dt;
+      radial*=0.25;orbitWant=0.85*b.orbitDir;
+      if(b.losBlockedT>3.5){b.losBlockedT=0;b.orbitDir*=-1;}
+      if(b.losTotalT>7){
+        b.blacklist={n:target,until:performance.now()/1000+25};
+        b.target=null;b.burstLeft=0;b.losTotalT=0;b.phase='巡邏';
+        autoSetMode('巡邏路線','目標躲在掩體後，換區找怪');
+        autoPill();return;
+      }
+    }else{b.losBlockedT=0;b.losTotalT=0;}
+    /* plant feet while a burst is going out; reposition between bursts */
+    if(b.burstLeft>0&&targetD<desired+12){radial*=0.22;orbitWant*=0.3;}
+    b.orbitAmt+=(orbitWant-b.orbitAmt)*(1-Math.exp(-dt*1.6));
+    var mx=ux*radial+(-uz)*b.orbitAmt,mz=uz*radial+ux*b.orbitAmt;
     if(surrounded){
       /* 被圍繞位: break out away from the centroid, keep shooting the pick */
       autoSetMode('被圍繞位','周邊敵軍 '+scan.near+' 名');
@@ -6592,16 +6834,19 @@ function updateAutoAssist(dt){
       player.sprint=player.stamina>6;
       if(save.cls==='engineer'&&player.abilityCd<=0)useAbility();
     }else{
-      autoSetMode('打怪',target.name+' Lv.'+target.level+' · '+Math.round(targetD)+'m');
-      player.sprint=radial>0.5&&targetD>44&&player.stamina>10;
+      autoSetMode('打怪',target.name+' Lv.'+target.level+' · '+Math.round(targetD/5)*5+'m');
+      player.sprint=radial>0.6&&targetD>desired+20&&player.stamina>10;
     }
     autoSteer(mx,mz,1);
+    if(player.sprint)b.burstLeft=0; /* never spray while sprinting in */
     /* tactical reload: low mag + breathing room */
     if(!player.reloading&&player.reserve>0&&player.ammo>0&&
        player.ammo<=Math.max(2,player.magSize*0.3)&&(targetD>30||scan.alertNear===0)){
       startReload();
     }
-    player.ads=targetD>24&&Math.abs(face.dyaw)<0.09&&!surrounded&&!player.reloading;
+    /* ADS with hysteresis so FOV does not pump at the boundary */
+    if(surrounded||player.reloading||targetD<19)player.ads=false;
+    else if(targetD>27&&Math.abs(face.dyaw)<0.06)player.ads=true;
     autoShootAt(scan,dt,hpFrac,false,target,face);
     autoStuck(dt,Math.hypot(mx,mz));
     autoPill();return;
@@ -6616,24 +6861,52 @@ function updateAutoAssist(dt){
     deployToZone(rec.id);
     autoPill();return;
   }
-  b.wanderT-=dt;
-  if(!b.wander||b.wanderT<=0||player.pos.distanceTo(b.wander)<4){
-    b.wanderT=13;
-    for(var attempt=0;attempt<9;attempt++){
-      var ang=rand(0,Math.PI*2),rr=rand(46,76);
-      var wx=clamp(near.site.x+Math.cos(ang)*rr,WORLD_BOUNDS.x0+12,WORLD_BOUNDS.x1-12);
-      var wz=clamp(near.site.z+Math.sin(ang)*rr,WORLD_BOUNDS.z0+12,WORLD_BOUNDS.z1-12);
-      if(nearTown(wx,wz,32))continue;
-      if(!onIsland(wx,wz)&&nearestSite(wx,wz).dist>56)continue;
-      if(autoPointBlocked(wx,wz))continue;
-      b.wander=new THREE.Vector3(wx,0,wz);break;
+  /* fixed patrol route: a deterministic 8-point ring around the hunting
+     ground, walked in order point to point — same route every lap,
+     no random wandering. Rebuilt only when the hunting ground changes. */
+  if(b.routeSite!==near.site.id||b.route.length<4){
+    b.routeSite=near.site.id;b.route=[];b.routeIdx=0;
+    var seed=Math.abs(Math.round(near.site.x*7+near.site.z*13))%360;
+    for(var pi=0;pi<8;pi++){
+      var pang=(seed+pi*45)*Math.PI/180;
+      var prr=54+((seed+pi*29)%17);
+      var px=clamp(near.site.x+Math.cos(pang)*prr,WORLD_BOUNDS.x0+12,WORLD_BOUNDS.x1-12);
+      var pz=clamp(near.site.z+Math.sin(pang)*prr,WORLD_BOUNDS.z0+12,WORLD_BOUNDS.z1-12);
+      if(nearTown(px,pz,30)){px=near.site.x+Math.cos(pang)*72;pz=near.site.z+Math.sin(pang)*72;}
+      if(autoPointBlocked(px,pz)){px+=Math.cos(pang)*10;pz+=Math.sin(pang)*10;}
+      b.route.push(new THREE.Vector3(px,0,pz));
     }
-    if(!b.wander)b.wander=new THREE.Vector3(near.site.x+52,0,near.site.z+20);
+    /* start at the nearest route point, then follow the ring in order */
+    var bd2=1e18;
+    b.route.forEach(function(p,i2){
+      var dd=player.pos.distanceTo(p);if(dd<bd2){bd2=dd;b.routeIdx=i2;}
+    });
   }
-  autoSetMode('巡邏狩獵區',near.site.name+' Lv.'+band[0]+'-'+band[1]);
-  autoFace(b.wander.x,b.wander.z,dt,3.2);
-  autoSteer(b.wander.x-player.pos.x,b.wander.z-player.pos.z,0.9);
-  player.sprint=player.pos.distanceTo(b.wander)>52&&player.stamina>12;
+  b.phase='巡邏';
+  b.wander=b.route[b.routeIdx%b.route.length];
+  if(player.pos.distanceTo(b.wander)<5){
+    b.routeIdx=(b.routeIdx+1)%b.route.length;
+    b.wander=b.route[b.routeIdx];
+  }
+  autoSetMode('巡邏路線',near.site.name+' Lv.'+band[0]+'-'+band[1]+
+    ' · 路線點 '+(b.routeIdx+1)+'/'+b.route.length);
+  var wdx=b.wander.x-player.pos.x,wdz=b.wander.z-player.pos.z;
+  var wDist=Math.hypot(wdx,wdz)||1,wux=wdx/wDist,wuz=wdz/wDist;
+  /* probe ahead and bend the path around buildings instead of walking
+     straight into a wall and relying on the stuck escape */
+  var probeD=Math.min(11,wDist);
+  if(autoPointBlocked(player.pos.x+wux*probeD,player.pos.z+wuz*probeD)||
+     autoPointBlocked(player.pos.x+wux*probeD*0.55,player.pos.z+wuz*probeD*0.55)){
+    var side=b.escapeDir;
+    var lx=player.pos.x+(-wuz*side+wux*0.4)*probeD,lz=player.pos.z+(wux*side+wuz*0.4)*probeD;
+    var rx2=player.pos.x+(wuz*side+wux*0.4)*probeD,rz2=player.pos.z+(-wux*side+wuz*0.4)*probeD;
+    if(autoPointBlocked(lx,lz)&&!autoPointBlocked(rx2,rz2))side*=-1;
+    wux=wux*0.45+(-wuz)*side*0.9;wuz=wuz*0.45+(wdx/wDist)*side*0.9;
+    var wl=Math.hypot(wux,wuz)||1;wux/=wl;wuz/=wl;
+  }
+  autoFace(player.pos.x+wux*10,player.pos.z+wuz*10,dt,2.6);
+  autoSteer(wux,wuz,clamp(wDist/14,0.45,0.9));
+  player.sprint=wDist>52&&player.stamina>12;
   player.ads=false;
   if(!player.reloading&&player.reserve>0&&player.ammo<player.magSize*0.6)startReload();
   autoStuck(dt,0.9);
@@ -6651,23 +6924,52 @@ function autoShootAt(scan,dt,hpFrac,defensive,target,face){
     });
     t=bestE?bestE.n:null;
     if(!t)return;
-    face=autoFace(t.pos.x,t.pos.z,dt,4.6);
+    var daim=autoAimPoint(t,dt);
+    face=autoFace(daim.x,daim.z,dt,4.2,daim.y);
   }
   if(!t||t.dead)return;
   var d=t.pos.distanceTo(player.pos);
-  if(face&&Math.abs(face.dyaw)>0.055)return;
-  if(d>96||player.fireCd>0||player.ammo<=0||player.reloading)return;
-  var eye=player.pos.clone();eye.y=player.eyeH;
-  var tp=t.pos.clone();tp.y=1.25;
-  if(losBlocked(eye,tp))return; /* no shooting through walls */
+  if(d>96||player.ammo<=0||player.reloading)return;
+  /* fire discipline: short bursts with a re-aim pause between them.
+     The old code held the trigger at full RPM while orbiting, so spread
+     bloom + pitch climb sprayed rounds everywhere (亂打). */
+  if(b.burstPause>0)return;
+  if(b.burstLeft<=0){
+    var cls=classDef();
+    if(!cls.auto)b.burstLeft=1;
+    else b.burstLeft=d<14?6:(d<30?4:3);
+  }
+  /* only fire when the reticle is actually on the target: angular
+     tolerance shrinks with distance, pitch included */
+  var tol=Math.atan2(0.30,Math.max(d,4))+0.012;
+  if(face&&(Math.abs(face.dyaw)>tol||Math.abs(face.dpitch)>tol*1.15))return;
+  var hSpeed=Math.hypot(player.vel.x,player.vel.z);
+  if(hSpeed>3.4&&d>13)return; /* settle before shooting at range */
+  if(player.fireCd>0)return;
+  /* LOS raycast cached at ~8Hz instead of every shot */
+  b.losT-=dt;
+  if(b.losT<=0){
+    b.losT=0.12;
+    var eye=player.pos.clone();eye.y=player.eyeH;
+    var tp=t.pos.clone();tp.y=1.25;
+    b.losClear=!losBlocked(eye,tp);
+  }
+  if(!b.losClear)return; /* no shooting through walls */
   playerShoot();
+  b.shots++;
+  b.burstLeft--;
+  if(b.burstLeft<=0){
+    var cls2=classDef();
+    b.burstPause=!cls2.auto?(save.cls==='sniper'?0.85:0.5):
+      (d<14?0.22:(d<30?0.34:0.52));
+  }
 }
 function autoStuck(dt,intent){
   /* 卡牆換路: intended to move but barely displaced -> strafe out + detour waypoint */
   var b=autoBrain;
   if(b.escapeT>0){
     b.escapeT-=dt;
-    autoMove=-0.35;autoSide=0.95*b.escapeDir;
+    b.wantMove=-0.35;b.wantSide=0.95*b.escapeDir;
     if(b.detour&&b.escapeT<=0)b.detourT=5;
     return;
   }
@@ -6938,7 +7240,10 @@ function update(dt,now){
   var fwdIn=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joyVec.y;
   var sideIn=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joyVec.x;
   if(menuIsOpen()){fwdIn=0;sideIn=0;firing=false;}
-  var sprinting=(keys.ShiftLeft||keys.ShiftRight||player.sprint)&&fwdIn>0.1&&!player.ads&&player.stamina>2;
+  /* auto-hunt may flee/orbit while facing the threat: its sprint must not
+     require forward input, or retreats crawl at walk speed */
+  var sprinting=((keys.ShiftLeft||keys.ShiftRight)&&fwdIn>0.1||
+    (player.sprint&&save.sys.autoAssist))&&!player.ads&&player.stamina>2;
   player.eyeH=lerp(player.eyeH,player.crouch?1.14:1.66,Math.min(1,dt*9));
   var speed=5.1*c.speed*(sprinting&&!player.crouch?1.5:1)*(player.ads?0.55:1)*(player.crouch?0.55:1);
   var wading=!onIsland(player.pos.x,player.pos.z)&&nearestSite(player.pos.x,player.pos.z).dist>58;
@@ -6987,7 +7292,7 @@ function update(dt,now){
   var targetFov=lerp(sprinting?76:72,c.adsFov,player.adsT);
   if(Math.abs(camera.fov-targetFov)>0.05){camera.fov=targetFov;camera.updateProjectionMatrix();}
   if(viewGun){
-    var adsPos=new THREE.Vector3(0,-0.115-(viewGun.userData.sightY-0.115),-0.34);
+    var adsPos=new THREE.Vector3(0,-0.115-(viewGun.userData.sightY-0.115),-0.47);
     var rp=player.reloading>0?clamp(1-player.reloading/(player.reloadDur||c.reload),0,1):-1;
     var rlPose=rp>=0?animateReload(rp):null;
     if(rp>=0)$('reloadHint').textContent=reloadPhaseLabel;
