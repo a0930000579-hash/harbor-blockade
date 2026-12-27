@@ -3651,7 +3651,7 @@ function defaultSave(){
   ZONES.forEach(function(z){st[z.id]='friendly';});
   st.kinmen='contested';st.matsu='enemy';st.penghu='contested';st.kaohsiung='contested';
   return {faction:null,cls:null,level:1,xp:0,resources:{supply:120,ammo:300,fuel:60},
-    zoneStatus:st,clan:'未加入戰隊',kills:0,bossKills:0,goldEarned:0,matsCollected:0,townId:'taichung',bag:{gold:0,mats:{},items:[],medkit:1},warehouse:{mats:{},items:[]},equip:{weapon:null,armor:null},ownedWeapons:[],created:Date.now(),sys:{weaponLv:0,armorLv:0,exo:false,exoOn:false,skin:'原廠',collection:[],tasksClaimed:[],autoAssist:false,bossCd:0}};
+    zoneStatus:st,clan:'未加入戰隊',kills:0,bossKills:0,goldEarned:0,matsCollected:0,townId:'taichung',bag:{gold:150,mats:{},items:[],medkit:1,ammo:210,potion:2},warehouse:{mats:{},items:[]},equip:{weapon:null,armor:null},ownedWeapons:[],created:Date.now(),sys:{weaponLv:0,armorLv:0,exo:false,exoOn:false,skin:'原廠',collection:[],tasksClaimed:[],autoAssist:false,bossCd:0}};
 }
 function loadSave(){
   try{var raw=localStorage.getItem(SAVE_KEY);if(raw){save=JSON.parse(raw);return;}}catch(e){}
@@ -3669,6 +3669,9 @@ if(!save.bag.mats)save.bag.mats={};
 if(!save.bag.items)save.bag.items=[];
 if(save.bag.gold==null)save.bag.gold=0;
 if(save.bag.medkit==null)save.bag.medkit=1;
+if(save.bag.ammo==null)save.bag.ammo=210;
+if(save.bag.potion==null)save.bag.potion=2;
+if(!save.sys.shopSeeded){save.sys.shopSeeded=1;if(save.bag.gold<150)save.bag.gold=150;}
 if(!save.warehouse)save.warehouse={mats:{},items:[]};
 if(!save.warehouse.mats)save.warehouse.mats={};
 if(!save.warehouse.items)save.warehouse.items=[];
@@ -3868,7 +3871,8 @@ function drawNameplate(npc){
   g.fillStyle=npc.tier==='commander'||npc.boss?'#ffcf5c':'#f6f9fc';
   g.fillText((tierTxt?'【'+tierTxt+'】':'')+npc.name+'  Lv.'+npc.level,160,31);
   g.font='bold 19px "Noto Sans TC",sans-serif';g.fillStyle=sideCol;
-  g.fillText((ROLE_TXT[npc.role]||npc.role)+' · '+(npc.side==='friendly'?'友軍':'敵軍'),160,54);
+  var sideTxt=npc.merchant?'補給商人':(npc.companion?'隊友':(npc.faction?'敵對勢力巡邏':(npc.side==='friendly'?'城鎮友軍':'野外敵軍')));
+  g.fillText((npc.merchant?'買彈藥 · 藥水':(ROLE_TXT[npc.role]||npc.role))+' · '+sideTxt,160,54);
   g.shadowBlur=0;
   /* segmented hp bar with gold frame */
   var frac=clamp(npc.hp/npc.maxHp,0,1);
@@ -4159,7 +4163,7 @@ function removeNPC(npc){
 var player={
   pos:new THREE.Vector3(-38,0,8),vel:new THREE.Vector3(),yaw:-Math.PI/2,pitch:0,
   hp:110,maxHp:110,armor:0.18,onGround:true,eyeH:1.66,
-  ammo:30,reserve:180,magSize:30,reloading:0,fireCd:0,
+  ammo:30,reserve:210,magSize:30,reloading:0,fireCd:0,
   ads:false,adsT:0,sprint:false,dead:false,lastHurt:-99,hunger:100,thirst:100,stamina:100,bleed:false,
   weaponName:'T91',weaponKind:'T91',droppedWeapon:null, /* {name,kind,durability} */
   abilityCd:0,bobT:0,recoil:0,spreadBloom:0
@@ -4269,7 +4273,7 @@ function classDef(){return CLASSES[save.cls||'assault'];}
 function applyClass(){
   var c=classDef();
   player.maxHp=c.hp+(save.level-1)*7;player.hp=player.maxHp;player.armor=c.armor;
-  player.magSize=c.mag;player.ammo=c.mag;player.reserve=180;
+  player.magSize=c.mag;player.ammo=c.mag;player.reserve=Math.max(player.reserve||0,save.bag.ammo||210);
   player.weaponName=c.weapon;player.weaponKind=c.kind;player.droppedWeapon=null;
   buildViewGun(c.kind);
   var lc=$('lobbyClass');if(lc)lc.textContent=c.name;
@@ -4460,7 +4464,12 @@ function updateHpHud(){
   var an=$('armorNum');if(an)an.textContent=armorPct+'%';
 }
 function updateAmmoHud(){
+  save.bag.ammo=player.reserve;
   $('ammoNum').innerHTML=player.ammo+'<small> / '+player.reserve+'</small>';
+  if(game.started&&player.ammo+player.reserve<40){
+    var _now=performance.now()/1000;
+    if(!updateAmmoHud._hint||_now-updateAmmoHud._hint>60){updateAmmoHud._hint=_now;
+      toast('彈藥不足：回城找補給商人買彈藥（選單→背包→補給商店），或打怪撿殘餘彈藥',4200);}}
   var dur=player.droppedWeapon?(' · 耐久 '+Math.ceil(player.droppedWeapon.durability)):' · 自有武器（無限制）';
   $('ammoMode').textContent=player.weaponName+dur;
   var wpnImg={T91:'wpn-t91',sniper:'wpn-sniper',M4:'wpn-m4',shotgun:'wpn-shotgun',AK:'wpn-ak',lmg:'wpn-lmg'};
@@ -4508,7 +4517,8 @@ function updateMetaHud(){
   var el=$('metaLine');
   if(el)el.innerHTML='<span>金幣 '+save.bag.gold+'</span>'+
     '<span>材料 '+bagMatTotal()+'</span>'+
-    '<span>背包 '+save.bag.items.length+' 件</span>'+
+    '<span>備彈 '+player.reserve+'</span>'+
+    '<span>藥水 '+save.bag.potion+'</span>'+
     '<span>醫療包 '+save.bag.medkit+'</span>';
   var lb=$('lvlBadge');if(lb)lb.textContent=save.level;
   var xpFrac=clamp(save.xp/xpNeed(save.level),0,1);
@@ -4535,7 +4545,7 @@ function updateMetaHud(){
 
 /* ===== combat ===== */
 function damageNPC(npc,dmg,headshot,fromPlayer){
-  if(npc.dead)return;
+  if(npc.dead||npc.merchant)return;
   var eff=dmg*(1-npc.armor*0.65)*(headshot?2.1:1);
   npc.hp-=eff;npc.hitFlash=0.12;npc.alert=1;npc.hitT=1;npc.hitHead=headshot?1:0;
   drawNameplate(npc);
@@ -4546,7 +4556,7 @@ function killNPC(npc,byPlayer){
   npc.dead=true;npc.deathT=0;
   if(typeof killFeedPush==='function'&&game.started){
     if(npc.side==='enemy')killFeedPush((byPlayer?'<b>你</b>':'<b>友軍</b>')+' 擊倒 '+npc.name+' Lv.'+npc.level);
-    else killFeedPush('<b>'+npc.name+'</b> 陣亡');
+    else killFeedPush('<b>'+npc.name+'</b> 陣亡'+(npc.companion?'（6 秒後歸隊）':''));
   }
   setNpcAnim(npc,'idle',0.1);
   if(npc.plate)npc.plate.visible=false;
@@ -4559,8 +4569,9 @@ function killNPC(npc,byPlayer){
       var xpGain=Math.round((24+npc.level*4)*tierMult);
       gainXp(xpGain);
       dropFeed('經驗 +'+xpGain,'#9fd4ff');
-      var gold=Math.round((10+npc.level*2.8)*rand(0.85,1.5)*tierMult);
+      var gold=Math.round((10+npc.level*2.8)*rand(0.85,1.5)*tierMult)+(npc.faction?25:0);
       save.bag.gold+=gold;save.goldEarned+=gold;hunt.sessionGold+=gold;
+      if(npc.faction)dropFeed('擊退敵對勢力巡邏 · 獎金 +25','#ffb347');
       dropFeed('金幣 +'+gold,'#ffd35c');
       /* materials always drop into the bag */
       var matPool=npc.level>=30?['alloy','crystal','circuit','fuel']:
@@ -4723,7 +4734,7 @@ function playerShoot(){
 function startReload(){
   var c=classDef();
   if(player.reloading>0||player.ammo>=player.magSize)return;
-  if(player.reserve<=0){toast('備用彈藥耗盡 — 搜刮場景或 NPC 殘餘');return;}
+  if(player.reserve<=0){toast('備用彈藥耗盡 — 回城找補給商人買彈藥，或打怪撿殘餘彈藥');return;}
   player.ads=false;
   player.reloadEmpty=player.ammo===0;
   player.reloadDur=c.reload;
@@ -4995,6 +5006,19 @@ function updateNPC(n,dt,now){
     if(n.deathT>9)removeNPC(n);
     return;
   }
+  if(n.merchant){
+    var md=n.pos.distanceTo(player.pos);
+    n.root.position.set(n.pos.x,0,n.pos.z);
+    if(md<14){var mw=Math.atan2(player.pos.x-n.pos.x,player.pos.z-n.pos.z);
+      var mdy=mw-n.yaw;while(mdy>Math.PI)mdy-=Math.PI*2;while(mdy<-Math.PI)mdy+=Math.PI*2;
+      n.yaw+=clamp(mdy,-2.4*dt,2.4*dt);}
+    n.root.rotation.y=n.yaw;
+    setNpcAnim(n,'idle',0.22);n.mixer.update(dt);
+    if(n.plate){n.plate.visible=md<55;
+      var ms=clamp(md*0.026,0.8,1.3);n.plate.scale.set(ms,ms*0.2625,1);
+      n.plate.position.y=2.1;n.plate.material.opacity=clamp((55-md)/14,0,1);}
+    n.state='merchant';return;
+  }
   var distToPlayer=n.pos.distanceTo(player.pos);
   /* LOD tiers: near full, mid mixer every 2nd frame, far every 4th + no gear/shadow */
   var lodTier=distToPlayer>62?2:(distToPlayer>34?1:0); /* gear off >34m, rifle off >62m */
@@ -5017,7 +5041,7 @@ function updateNPC(n,dt,now){
     if(n.side==='enemy'){
       if(!player.dead&&distToPlayer<bestD&&!(distToPlayer>14&&playerInSafeTown())&&npcCanSee(n,player.pos,n.range+18)){best='player';bestD=distToPlayer;}
       npcs.forEach(function(o){
-        if(o.side!=='friendly'||o.dead)return;
+        if(o.side!=='friendly'||o.dead||o.merchant)return;
         var d=n.pos.distanceTo(o.pos);
         if(d<bestD&&d<n.range+14&&npcCanSee(n,o.pos,n.range+14)){best=o;bestD=d;}
       });
@@ -5080,7 +5104,7 @@ function updateNPC(n,dt,now){
     moveTarget=n.waypoint;moveSpeed=n.speed*0.5;n.state='garrison';
   }else if(n.side==='friendly'){
     /* follow player, hold formation offset */
-    var idx=npcs.filter(function(o){return o.side==='friendly'&&!o.dead;}).indexOf(n);
+    var idx=(n.companionIdx!=null?n.companionIdx:npcs.filter(function(o){return o.companion&&!o.dead;}).indexOf(n));
     var off=new THREE.Vector3(Math.sin(player.yaw+2.4+idx*1.1)*5.5,0,Math.cos(player.yaw+2.4+idx*1.1)*5.5);
     var formPos=player.pos.clone().add(off);
     if(n.pos.distanceTo(formPos)>2.2){moveTarget=formPos;moveSpeed=n.speed*(distToPlayer>20?1.6:1.1);run=distToPlayer>16;}
@@ -5182,6 +5206,10 @@ function processSpawnQueue(){
     if(spawned){
       spawned.ambient=!!j.ambient;
       spawned.hunt=!!j.hunt;spawned.boss=!!j.boss;
+      spawned.companion=!!j.companion;spawned.companionIdx=j.companionIdx;
+      spawned.faction=!!j.faction;spawned.merchant=!!j.merchant;
+      if(j.name)spawned.name=j.name;
+      if(spawned.companion||spawned.faction||spawned.merchant)drawNameplate(spawned);
       if(j.boss){
         spawned.root.scale.set(1.28,1.18,1.28);
         spawned.maxHp=Math.round(spawned.maxHp*2.6);spawned.hp=spawned.maxHp;
@@ -5209,6 +5237,177 @@ function spawnSquad(side,count,centerX,centerZ,spread,levelBoost,ambient){
       level:jLevel(centerX,centerZ,levelBoost)});
   }
 }
+
+/* ===== resident three-way world: companion squad + hostile faction patrol
+   + town supply merchant. Companions and the faction patrol are maintained
+   forever (respawn / regroup / relocate) so the world is never monsters-only. ===== */
+var COMPANION_DEFS=[
+  {name:'海鷗',role:'assault',label:'突擊兵'},
+  {name:'礁石',role:'medic',label:'醫療兵'},
+  {name:'鐵錨',role:'lmg',label:'機槍兵'}];
+var squadState={t:0,respawnT:[0,0,0],factionCd:0,factionNoteT:0,regroupNoteT:0};
+function formationPos(i){
+  var ang=player.yaw+2.4+i*1.1;
+  return {x:clamp(player.pos.x+Math.sin(ang)*5.5,WORLD_BOUNDS.x0+8,WORLD_BOUNDS.x1-8),
+          z:clamp(player.pos.z+Math.cos(ang)*5.5,WORLD_BOUNDS.z0+8,WORLD_BOUNDS.z1-8)};
+}
+function queueCompanion(i,x,z){
+  var d=COMPANION_DEFS[i];
+  spawnQueue.push({side:'friendly',role:d.role,tier:'elite',ambient:false,
+    companion:true,companionIdx:i,name:d.name,
+    homeX:x,homeZ:z,x:x,z:z,level:Math.max(1,save.level)});
+}
+function ringPoint(minD,maxD){
+  /* a wilderness point around the player, never inside a town or open sea */
+  for(var a=0;a<14;a++){
+    var ang=rand(0,Math.PI*2),dist=rand(minD,maxD);
+    var x=clamp(player.pos.x+Math.cos(ang)*dist,WORLD_BOUNDS.x0+10,WORLD_BOUNDS.x1-10);
+    var z=clamp(player.pos.z+Math.sin(ang)*dist,WORLD_BOUNDS.z0+10,WORLD_BOUNDS.z1-10);
+    if(nearTown(x,z,34))continue;
+    if(!onIsland(x,z)&&nearestSite(x,z).dist>58)continue;
+    return {x:x,z:z};
+  }
+  return null;
+}
+function queueFactionPatrol(cx,cz){
+  var roles=['assault','lmg','sniper'],tags=['甲','乙','丙'];
+  for(var i=0;i<3;i++){
+    var x=clamp(cx+rand(-7,7),WORLD_BOUNDS.x0+8,WORLD_BOUNDS.x1-8);
+    var z=clamp(cz+rand(-7,7),WORLD_BOUNDS.z0+8,WORLD_BOUNDS.z1-8);
+    spawnQueue.push({side:'enemy',role:roles[i],tier:i===0?'elite':'normal',
+      ambient:true,faction:true,name:'敵對巡邏·'+tags[i],
+      homeX:cx,homeZ:cz,x:x,z:z,level:Math.max(1,regionLevelAt(cx,cz)+1)});
+  }
+}
+var merchantStall=null;
+function ensureMerchant(site){
+  /* one supply merchant + stall, repositioned to the town you are in */
+  var mx=site.x-18,mz=site.z+10;
+  if(!merchantStall){
+    merchantStall=new THREE.Group();
+    var wood=new THREE.MeshStandardMaterial({color:0x6b4a2c,roughness:0.9});
+    var canvasM=new THREE.MeshStandardMaterial({color:0x8a6b35,roughness:0.95,side:THREE.DoubleSide});
+    var crateM=new THREE.MeshStandardMaterial({color:0x4c5a3c,roughness:0.9});
+    var counter=new THREE.Mesh(new THREE.BoxGeometry(3.4,1.05,1.1),wood);
+    counter.position.y=0.53;counter.castShadow=true;merchantStall.add(counter);
+    [[-1.6,-0.7],[1.6,-0.7],[-1.6,0.7],[1.6,0.7]].forEach(function(o){
+      var post=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2.6,8),wood);
+      post.position.set(o[0],1.3,o[1]);merchantStall.add(post);});
+    var canopy=new THREE.Mesh(new THREE.BoxGeometry(3.9,0.08,2.0),canvasM);
+    canopy.position.y=2.62;canopy.rotation.z=0.06;canopy.castShadow=true;merchantStall.add(canopy);
+    [[-1.1,0.95],[1.15,0.95],[-0.2,1.25]].forEach(function(o,i){
+      var crate=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.55,0.72),i===1?wood:crateM);
+      crate.position.set(o[0],0.28,o[1]);crate.rotation.y=i*0.4;crate.castShadow=true;
+      merchantStall.add(crate);});
+    var sc=document.createElement('canvas');sc.width=512;sc.height=128;
+    var sg=sc.getContext('2d');
+    sg.fillStyle='rgba(14,18,20,0.92)';sg.fillRect(0,0,512,128);
+    sg.strokeStyle='#e8b45a';sg.lineWidth=6;sg.strokeRect(6,6,500,116);
+    sg.textAlign='center';sg.fillStyle='#ffd98a';
+    sg.font='bold 52px "Noto Sans TC",sans-serif';
+    sg.fillText('補給商人',256,58);
+    sg.font='bold 34px "Noto Sans TC",sans-serif';sg.fillStyle='#f2e8d8';
+    sg.fillText('買彈藥 · 藥水 · 醫療包',256,104);
+    var signTex=new THREE.CanvasTexture(sc);signTex.colorSpace=THREE.SRGBColorSpace;
+    var sign=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex,transparent:true,depthWrite:false}));
+    sign.scale.set(3.6,0.9,1);sign.position.y=3.35;merchantStall.add(sign);
+    scene.add(merchantStall);
+  }
+  merchantStall.position.set(mx,0,mz);
+  merchantStall.rotation.y=Math.atan2((site.x-27)-mx,(site.z+17)-mz);
+  var m=null;
+  npcs.forEach(function(n){if(n.merchant&&!n.dead)m=n;});
+  var queued=spawnQueue.some(function(j){return j.merchant;});
+  if(m){
+    m.pos.set(mx+Math.sin(merchantStall.rotation.y)*1.6,0,mz+Math.cos(merchantStall.rotation.y)*1.6);
+    m.home=new THREE.Vector3(m.pos.x,0,m.pos.z);m.waypoint.copy(m.home);
+    m.hp=m.maxHp;m.root.position.set(m.pos.x,0,m.pos.z);
+  }else if(!queued){
+    spawnQueue.push({side:'friendly',role:'medic',tier:'elite',ambient:true,
+      merchant:true,name:'補給商人·阿伯',
+      homeX:mx,homeZ:mz,
+      x:mx+Math.sin(merchantStall.rotation.y)*1.6,
+      z:mz+Math.cos(merchantStall.rotation.y)*1.6,
+      level:Math.max(1,save.level)});
+  }
+}
+function merchantNpc(){
+  var m=null;npcs.forEach(function(n){if(n.merchant&&!n.dead)m=n;});return m;
+}
+function updateSquad(dt){
+  if(!game.started||player.dead)return;
+  squadState.t-=dt;
+  if(squadState.t>0)return;
+  squadState.t=0.5;
+  var now=performance.now()/1000;
+  /* --- companions: always 3, regroup if left behind, respawn if killed --- */
+  for(var i=0;i<COMPANION_DEFS.length;i++){
+    var mate=null;
+    npcs.forEach(function(n){if(n.companion&&n.companionIdx===i&&!n.dead)mate=n;});
+    var queued=spawnQueue.some(function(j){return j.companion&&j.companionIdx===i;});
+    if(mate){
+      squadState.respawnT[i]=0;
+      if(mate.level!==save.level){
+        var frac=mate.hp/mate.maxHp;mate.level=save.level;
+        mate.maxHp=Math.round(260*(1+(save.level-1)*0.15));
+        mate.hp=Math.max(1,Math.round(mate.maxHp*frac));
+        mate.dmg=(mate.role==='lmg'?9:13)*(1+(save.level-1)*0.05);
+        drawNameplate(mate);
+      }
+      var d=mate.pos.distanceTo(player.pos);
+      if(d>75){
+        var fp=formationPos(i);
+        mate.pos.set(fp.x,0,fp.z);mate.root.position.set(fp.x,0,fp.z);
+        mate.target=null;mate.alert=0;
+        if(now-squadState.regroupNoteT>20){squadState.regroupNoteT=now;
+          killFeedPush('<b>'+mate.name+'</b> 歸隊跟隨');}
+      }else if(!mate.target&&mate.hp<mate.maxHp){
+        mate.hp=Math.min(mate.maxHp,mate.hp+mate.maxHp*0.012);
+        if(mate.plateCd<=0)drawNameplate(mate);
+      }
+    }else if(!queued){
+      squadState.respawnT[i]+=0.5;
+      if(squadState.respawnT[i]>=6){
+        squadState.respawnT[i]=0;
+        var fp2=formationPos(i);
+        queueCompanion(i,fp2.x,fp2.z);
+        killFeedPush('<b>'+COMPANION_DEFS[i].name+'</b> 重新歸隊');
+        toast('隊友 '+COMPANION_DEFS[i].name+' 歸隊跟隨作戰',3000);
+      }
+    }
+  }
+  /* --- hostile faction patrol: always one squad in the wilderness --- */
+  squadState.factionCd=Math.max(0,squadState.factionCd-0.5);
+  var patrol=npcs.filter(function(n){return n.faction&&!n.dead;});
+  var patrolQueued=spawnQueue.some(function(j){return j.faction;});
+  if(patrol.length===0&&!patrolQueued&&squadState.factionCd<=0){
+    var pt=ringPoint(46,68);
+    if(pt){
+      queueFactionPatrol(pt.x,pt.z);
+      squadState.factionCd=25;
+      if(now-squadState.factionNoteT>45){squadState.factionNoteT=now;
+        toast('敵對勢力巡邏隊在附近野外活動（小地圖橘點）— 隊友會一起交戰',4200);
+        logEvent('敵對勢力巡邏隊出現於附近野外');}
+    }
+  }else if(patrol.length>0){
+    var nearest=1e9;
+    patrol.forEach(function(n){nearest=Math.min(nearest,n.pos.distanceTo(player.pos));});
+    if(nearest>150&&squadState.factionCd<=0){
+      var pt2=ringPoint(50,70);
+      if(pt2){
+        patrol.forEach(function(n,k){
+          n.pos.set(pt2.x+rand(-7,7),0,pt2.z+rand(-7,7));
+          n.root.position.set(n.pos.x,0,n.pos.z);
+          n.home=new THREE.Vector3(pt2.x,0,pt2.z);
+          n.waypoint.set(pt2.x+rand(-18,18),0,pt2.z+rand(-18,18));
+          n.target=null;n.alert=0;n.hp=n.maxHp;drawNameplate(n);
+        });
+        squadState.factionCd=25;
+      }
+    }
+  }
+}
+
 /* ===== resident hunting loop: wilderness enemies keep respawning around
    the player (streamed by distance), elites mixed in, boss on a timer ===== */
 function nearTown(x,z,radius){
@@ -5258,6 +5457,7 @@ function spawnBossEvent(){
   }
 }
 function updateHunt(dt){
+  updateSquad(dt);
   if(!game.started||player.dead)return;
   hunt.bossT-=dt;
   if(hunt.bossT<=0){hunt.bossT=rand(210,300);spawnBossEvent();}
@@ -5290,8 +5490,13 @@ function returnToTown(){
   player.hp=player.maxHp;player.hunger=100;player.thirst=100;player.bleed=false;
   player.reserve=Math.max(player.reserve,180);
   player.ammo=player.magSize;
+  ensureMerchant(town);
+  if(save.sys.autoAssist&&player.reserve<240&&save.bag.gold>=60){
+    save.bag.gold-=60;player.reserve+=160;
+    toast('自動掛機：向補給商人買彈藥 +160（60 金幣，備彈 '+player.reserve+'）',3600);
+  }
   updateHpHud();updateAmmoHud();updateMetaHud();persist();
-  banner('回到'+town.name,'補給完成 · 開選單「背包倉庫」存倉庫、強化裝備',3600);
+  banner('回到'+town.name,'找補給商人買彈藥藥水（走近按互動），或開選單→背包→補給商店',3600);
   logEvent('回城補給：'+town.name);
 }
 function deployToZone(zoneId){
@@ -5330,9 +5535,14 @@ function deployToZone(zoneId){
   if(firstEnter){
     clearNpcs();
     if(turret){scene.remove(turret.group);turret=null;}
-    /* companions + town garrison; wilderness enemies stream in via hunt */
-    spawnSquad('friendly',3,site.x-12,site.z+6,8,0);
+    /* companion squad beside you + town garrison + merchant + faction patrol;
+       wilderness monsters stream in via hunt */
+    for(var ci=0;ci<COMPANION_DEFS.length;ci++){
+      var cfp=formationPos(ci);queueCompanion(ci,cfp.x,cfp.z);}
     spawnSquad('friendly',3,site.x+8,site.z-8,12,0,true);
+    ensureMerchant(site);
+    var fpt=ringPoint(44,60);
+    if(fpt)queueFactionPatrol(fpt.x,fpt.z);
     spawnWorldWar(site.id);
     for(var hb=0;hb<6;hb++)spawnHuntEnemy(false);
     /* scattered consumables across the world (respawn via drops after) */
@@ -5346,10 +5556,11 @@ function deployToZone(zoneId){
       });
     });
   }
+  if(!firstEnter)ensureMerchant(site);
   var band=siteLv(zone.id);
   game.objective='打怪搜集：'+zone.name+' Lv.'+band[0]+'-'+band[1];
   banner(zone.name+' · Lv.'+band[0]+'-'+band[1],
-    '城鎮安全補給 · 出城野外敵軍持續刷新，掉金幣材料裝備',4200);
+    '隊友跟隨作戰 · 補給商人賣彈藥藥水 · 出城野外打怪與敵對巡邏交戰',4200);
   logEvent((firstEnter?'進入開放世界：':'前往城鎮：')+zone.name+'（Lv.'+band[0]+'-'+band[1]+'）');
   updateMetaHud();updateObjectiveHud();
   return true;
@@ -5503,14 +5714,23 @@ function killFeedPush(html){
 }
 function updateTeammates(){
   if(!teammatesEl)return;
-  var mates=npcs.filter(function(n){return n.side==='friendly';}).slice(0,3);
-  var sig=mates.map(function(n){return n.name+Math.round(clamp(n.hp/n.maxHp,0,1)*20)+(n.dead?'x':'');}).join('|');
+  var rows=COMPANION_DEFS.map(function(d,i){
+    var mate=null;
+    npcs.forEach(function(n){if(n.companion&&n.companionIdx===i&&!n.dead)mate=n;});
+    if(!mate)return {name:d.name,label:d.label,frac:0,txt:'歸隊中…',dead:true,level:save.level};
+    var dist=Math.round(mate.pos.distanceTo(player.pos));
+    var st=mate.target?'交戰中':(dist>18?'跟上中':'跟隨');
+    return {name:mate.name,label:d.label,frac:clamp(mate.hp/mate.maxHp,0,1),
+      txt:st+' · '+dist+'m',dead:false,level:mate.level};
+  });
+  var sig=rows.map(function(r){return r.name+Math.round(r.frac*20)+r.txt;}).join('|');
   if(sig===updateTeammates._sig)return;updateTeammates._sig=sig;
-  teammatesEl.innerHTML=mates.map(function(n){
-    var frac=clamp(n.hp/n.maxHp,0,1);
-    return '<div class="tm'+(n.dead?' dead':'')+'">'
-      +'<div class="tmMain"><div class="tmName">'+n.name+' Lv.'+n.level+'</div>'
-      +'<div class="tmBar"><i style="width:'+Math.round(frac*100)+'%;background:'+(frac>0.4?'#e8f2e4':(frac>0.2?'#ffb347':'#ff5a3c'))+'"></i></div></div></div>';
+  teammatesEl.innerHTML='<div class="tm" style="opacity:.85"><div class="tmMain">'
+    +'<div class="tmName">隊友小隊（跟隨作戰）</div></div></div>'
+    +rows.map(function(r){
+    return '<div class="tm'+(r.dead?' dead':'')+'">'
+      +'<div class="tmMain"><div class="tmName">'+r.name+' '+r.label+' Lv.'+r.level+' · '+r.txt+'</div>'
+      +'<div class="tmBar"><i style="width:'+Math.round(r.frac*100)+'%;background:'+(r.frac>0.4?'#7fe0a0':(r.frac>0.2?'#ffb347':'#ff5a3c'))+'"></i></div></div></div>';
   }).join('');
 }
 var radialEl=el('div','radial','');
@@ -5602,10 +5822,12 @@ var MENU_CATS=[
    {name:'裝備強化',icon:'wrench',act:function(){openSysTab('upgrade');}},
    {name:'外骨骼',icon:'vest',act:function(){openSysTab('exo');}},
    {name:'戰隊',icon:'shield',act:function(){openSysTab('squad');}}]},
- {id:'bag',name:'背包',icon:'backpack',desc:'背包倉庫、商店、圖鑑與醫療',subs:[
+ {id:'bag',name:'背包',icon:'backpack',desc:'背包倉庫、補給商店買彈藥藥水、醫療',subs:[
    {name:'背包倉庫',icon:'backpack',act:function(){openSysTab('bag');}},
-   {name:'城鎮商店',icon:'ammo',act:function(){openSysTab('shop');}},
-   {name:'圖鑑收藏',icon:'rifle',act:function(){openSysTab('codex');}},
+   {name:'補給商店',icon:'ammo',sub:function(){return '備彈 '+player.reserve+' · 金幣 '+save.bag.gold;},
+    act:function(){openSysTab('shop');}},
+   {name:'喝藥水',icon:'medkit',sub:function(){return '剩 '+save.bag.potion;},
+    act:function(){closeMenuWheel();usePotion();}},
    {name:'用醫療包',icon:'medkit',sub:function(){return '剩 '+save.bag.medkit;},
     act:function(){closeMenuWheel();useMedkit();}}]},
  {id:'fight',name:'戰鬥',icon:'reticle',desc:'自動掛機、戰術支援與首領',subs:[
@@ -6260,8 +6482,10 @@ btnInteract.addEventListener('click',function(){initAudio();tryInteract();});
 var jumpQueued=false;
 
 /* loot interaction */
-var nearLoot=null;
+var nearLoot=null,merchantNear=false;
 function tryInteract(){
+  var _m=merchantNpc();
+  if(_m&&_m.pos.distanceTo(player.pos)<5.5){openSysTab('shop');return;}
   if(!nearLoot||nearLoot.taken)return;
   var it=nearLoot;it.taken=true;lootGroup.remove(it.mesh);
   game.lootCollected++;sfx.pickup();
@@ -6332,18 +6556,53 @@ function ensureSysPanel(){
   sysPanel.querySelector('#sysMapBtn').onclick=function(){sysPanel.classList.remove('open');openStrategicMap(false);};
   sysPanel.querySelector('#sysMuteBtn').onclick=function(){initAudio();setMuted(!muted);toast(muted?'音效已靜音':'音效開啟');};
 }
-var SYS_TABS=[['bag','背包倉庫'],['rank','軍階'],['upgrade','裝備強化'],['exo','外骨骼'],['squad','戰隊'],['zones','狩獵區域'],['boss','世界首領'],['shop','城鎮商店'],['codex','圖鑑收藏'],['tasks','成長任務'],['board','戰績榜'],['chat','戰區頻道'],['auto','自動打怪'],['ctrl','操作設定']];
+var SHOP_ITEMS=[
+  {id:'ammo60',name:'彈藥 +60 發',desc:'入背包備彈',price:25,icon:'ammo'},
+  {id:'ammo160',name:'彈藥 +160 發',desc:'入背包備彈',price:60,icon:'ammo'},
+  {id:'ammo400',name:'彈藥 +400 發',desc:'入背包備彈（划算）',price:130,icon:'ammo'},
+  {id:'potion',name:'治療藥水 +1',desc:'入背包，喝下回復 45 血',price:30,icon:'medkit'},
+  {id:'medkit',name:'醫療包 +1',desc:'入背包，回復 60 血並止血',price:45,icon:'medkit'},
+  {id:'food',name:'食物 + 飲水',desc:'立即回復飢餓口渴',price:35,icon:'food'}];
+function atSupplyShop(){
+  var m=merchantNpc();
+  return !!(nearTown(player.pos.x,player.pos.z,46)||(m&&m.pos.distanceTo(player.pos)<9));
+}
+function buySupply(id){
+  var it=null;SHOP_ITEMS.forEach(function(x){if(x.id===id)it=x;});
+  if(!it)return false;
+  if(!atSupplyShop()){toast('補給商店在城鎮：回城找補給商人再買',3800);return false;}
+  if(save.bag.gold<it.price){
+    toast('金幣不足：'+it.name+' 需 '+it.price+' 金幣（現有 '+save.bag.gold+'，打怪掉金幣）',3800);
+    return false;}
+  save.bag.gold-=it.price;
+  if(id==='ammo60')player.reserve+=60;
+  else if(id==='ammo160')player.reserve+=160;
+  else if(id==='ammo400')player.reserve+=400;
+  else if(id==='potion')save.bag.potion++;
+  else if(id==='medkit')save.bag.medkit++;
+  else if(id==='food'){player.hunger=100;player.thirst=100;}
+  save.bag.ammo=player.reserve;
+  toast('購買成功：'+it.name+'（-'+it.price+' 金幣）· 備彈 '+player.reserve
+    +' · 藥水 '+save.bag.potion+' · 金幣 '+save.bag.gold,3800);
+  dropFeed('購買 '+it.name+' -'+it.price+' 金幣','#ffd35c');
+  if(typeof sfx!=='undefined'&&sfx.pickup)sfx.pickup();
+  persist();updateAmmoHud();updateMetaHud();
+  return true;
+}
+var SYS_TABS=[['bag','背包倉庫'],['rank','軍階'],['upgrade','裝備強化'],['exo','外骨骼'],['squad','戰隊'],['zones','狩獵區域'],['boss','世界首領'],['shop','補給商店'],['codex','圖鑑收藏'],['tasks','成長任務'],['board','戰績榜'],['chat','戰區頻道'],['auto','自動打怪'],['ctrl','操作設定']];
 function openSys(){ensureSysPanel();sysPanel.classList.add('open');renderSys();}
 function sysBtn(label,fn,dis){return '<button '+(dis?'disabled':'')+' onclick="window.__sysAct(\''+fn+'\')">'+label+'</button>';}
 function renderSys(){
   var sy=save.sys;
   $('sysHead').textContent='Lv.'+save.level+' '+rankName()+' · 經驗 '+save.xp+'/'+xpNeed(save.level)+' · 金幣 '+save.bag.gold+' · 材料 '+bagMatTotal()+' · 背包 '+save.bag.items.length+' 件 · 擊殺 '+save.kills+' · 首領 '+save.bossKills;
-  var tabIcons={bag:'backpack',rank:'rank',upgrade:'wrench',exo:'vest',squad:'shield',zones:'map',boss:'reticle',shop:'backpack',codex:'rifle',tasks:'radio',board:'gear',chat:'radio',auto:'compass',ctrl:'compass'};
+  var tabIcons={bag:'backpack',rank:'rank',upgrade:'wrench',exo:'vest',squad:'shield',zones:'map',boss:'reticle',shop:'ammo',codex:'rifle',tasks:'radio',board:'gear',chat:'radio',auto:'compass',ctrl:'compass'};
   $('sysTabs').innerHTML=SYS_TABS.map(function(t){return '<button class="'+(sysTab===t[0]?'on':'')+'" onclick="window.__sysTab(\''+t[0]+'\')"><img src="assets/ui/'+tabIcons[t[0]]+'.jpg" alt="'+t[1]+'圖示" style="width:30px;height:36px;object-fit:cover;vertical-align:-12px;margin-right:6px;border:1px solid rgba(255,154,60,.5)">'+t[1]+'</button>';}).join('');
   var h='';
   if(sysTab==='bag'){
     var town=nearTown(player.pos.x,player.pos.z,34);
     h='<div class="sysRow"><span>金幣</span><b>'+save.bag.gold+'</b></div>'
+     +'<div class="sysRow"><span>備用彈藥（背包）</span><span><b>'+player.reserve+' 發</b> '+sysBtn('買彈藥','gotoShop')+'</span></div>'
+     +'<div class="sysRow"><span>治療藥水</span><span><b>'+save.bag.potion+' 瓶</b> '+sysBtn('喝下（+45 血）','usePotion',save.bag.potion<=0)+' '+sysBtn('買藥水','gotoShop')+'</span></div>'
      +'<div class="sysRow"><span>醫療包</span><span><b>'+save.bag.medkit+'</b> '+sysBtn('使用','useMedkit',save.bag.medkit<=0)+'</span></div>'
      +'<div class="sysRow"><span>身上裝備</span><b>武器 '+(save.equip.weapon?save.equip.weapon.name+' +'+save.equip.weapon.power+'%':'無')
      +' · 護甲 '+(save.equip.armor?save.equip.armor.name+' +'+save.equip.armor.power+'%':'無')+'</b></div>'
@@ -6391,13 +6650,25 @@ function renderSys(){
               :'<div class="sysRow"><span>解鎖外骨骼</span>'+sysBtn('600 金幣解鎖','buyExo',save.bag.gold<600)+'</div>')
      +'<p class="sysNote">對應變身系統：兵種不變，形態強化攻防。</p>';
   }else if(sysTab==='squad'){
-    var roster=[['海鷗','突擊兵','線上 · 野外打怪'],['鐵錨','機槍兵','線上 · 城鎮補給'],
-      ['夜哨','狙擊兵','線上 · 山地'],['礁石','醫療兵','線上 · 安全屋'],['燈塔','工程兵','離線']];
+    var patrolN=npcs.filter(function(n){return n.faction&&!n.dead;});
+    var patrolD=patrolN.length?Math.round(Math.min.apply(null,patrolN.map(function(n){return n.pos.distanceTo(player.pos);}))) : -1;
+    var huntN=npcs.filter(function(n){return n.hunt&&n.side==='enemy'&&!n.dead;}).length;
     h='<div class="sysRow"><span>戰隊</span><b>'+save.clan+'</b></div>'
      +'<div class="sysRow"><span>加入「海港守備戰隊」</span>'+sysBtn('加入','joinSquad')+'</div>'
-     +roster.map(function(m){return '<div class="sysRow"><span>'+m[0]+' · '+m[1]+'</span><b>'+m[2]+'</b></div>';}).join('')
-     +'<div class="sysRow"><span>全圖友軍 NPC</span><b>'+npcs.filter(function(n){return n.side==='friendly'&&!n.dead;}).length+' 名作戰中</b></div>'
-     +'<p class="sysNote">戰隊成員與 NPC 戰局全圖持續運轉；戰區頻道播報各據點戰況。</p>';
+     +'<h3 style="margin:12px 0 4px">隊友小隊（常駐跟隨作戰，陣亡 6 秒歸隊）</h3>'
+     +COMPANION_DEFS.map(function(d,i){
+        var mate=null;
+        npcs.forEach(function(n){if(n.companion&&n.companionIdx===i&&!n.dead)mate=n;});
+        if(!mate)return '<div class="sysRow"><span>'+d.name+' · '+d.label+'</span><b>歸隊中…</b></div>';
+        return '<div class="sysRow"><span>'+mate.name+' · '+d.label+' Lv.'+mate.level+'</span><b>'
+          +(mate.target?'交戰中':'跟隨中')+' · '+Math.round(mate.pos.distanceTo(player.pos))+'m · 血量 '
+          +Math.ceil(mate.hp)+'/'+mate.maxHp+'</b></div>';
+      }).join('')
+     +'<div class="sysRow"><span>敵對勢力巡邏隊</span><b>'+(patrolN.length
+        ?(patrolN.length+' 名 · 最近 '+patrolD+'m（小地圖橘點）'):'增援接近中…')+'</b></div>'
+     +'<div class="sysRow"><span>野外敵軍（打怪搜集）</span><b>'+huntN+' 名刷新中</b></div>'
+     +'<div class="sysRow"><span>城鎮友軍守備</span><b>'+npcs.filter(function(n){return n.side==='friendly'&&!n.companion&&!n.merchant&&!n.dead;}).length+' 名</b></div>'
+     +'<p class="sysNote">三方同場：你與隊友小隊、敵對勢力巡邏隊、野外敵軍。隊友會主動打巡邏隊與野外敵軍，巡邏隊也會攻擊你與隊友。</p>';
   }else if(sysTab==='zones'){
     var rec=recommendedSite();
     h='<p class="sysNote">城鎮安全補給，野外敵軍持續刷新。建議練功區：<b>'+rec.name+
@@ -6413,12 +6684,22 @@ function renderSys(){
      +'<div class="sysRow"><span>首領擊殺</span><b>'+save.bossKills+' 次</b></div>'
      +'<p class="sysNote">首領定時刷新，帶護衛、血量與傷害大幅提升，擊殺必掉裝備與大量金幣材料。出現時全圖播報並標記在小地圖。</p>';
   }else if(sysTab==='shop'){
-    h='<div class="sysRow"><span>彈藥補給 +160</span>'+sysBtn('60 金幣','buyAmmo',save.bag.gold<60)+'</div>'
-     +'<div class="sysRow"><span>醫療包 +1（入背包）</span>'+sysBtn('45 金幣','buyMed',save.bag.gold<45)+'</div>'
-     +'<div class="sysRow"><span>食物 +飲水（立即回復）</span>'+sysBtn('35 金幣','buyFood',save.bag.gold<35)+'</div>'
-     +'<div class="sysRow"><span>武器皮膚：沙漠塗裝（購買保留，死亡不掉）</span>'+sysBtn(sy.skin==='沙漠塗裝'?'使用中':'300 金幣','buySkin',save.bag.gold<300||sy.skin==='沙漠塗裝')+'</div>'
-     +'<div class="sysRow"><span>賣出全部普通／精良裝備</span>'+sysBtn('一鍵賣出','sellJunk')+'</div>'
-     +'<p class="sysNote">金幣靠打怪搜集；貴重裝備回城存倉庫。</p>';
+    var inShop=atSupplyShop();
+    var nearS=nearestSite(player.pos.x,player.pos.z);
+    h='<div class="sysRow"><span>補給商人</span><b>'+(inShop
+        ?'在城鎮，可購買':'不在城鎮（最近 '+nearS.site.name+' '+Math.round(nearS.dist)+'m）')+'</b></div>'
+     +'<div class="sysRow"><span>金幣 '+save.bag.gold+'</span><b>備彈 '+player.reserve
+        +' 發 · 藥水 '+save.bag.potion+' 瓶 · 醫療包 '+save.bag.medkit+'</b></div>'
+     +SHOP_ITEMS.map(function(it){
+        return '<div class="sysRow"><span><img src="assets/ui/'+it.icon+'.jpg" alt="'+it.name+'圖示" '
+          +'style="width:34px;height:34px;object-fit:cover;vertical-align:-11px;margin-right:8px;border:1px solid rgba(255,154,60,.5)">'
+          +it.name+'<small style="display:block;color:#b9c6b2;margin-left:42px">'+it.desc+'</small></span>'
+          +sysBtn(it.price+' 金幣','buy:'+it.id,!inShop||save.bag.gold<it.price)+'</div>';
+      }).join('')
+     +'<div class="sysRow"><span>武器皮膚：沙漠塗裝（購買保留，死亡不掉）</span>'+sysBtn(sy.skin==='沙漠塗裝'?'使用中':'300 金幣','buySkin',!inShop||save.bag.gold<300||sy.skin==='沙漠塗裝')+'</div>'
+     +'<div class="sysRow"><span>賣出全部普通／精良裝備</span>'+sysBtn('一鍵賣出','sellJunk',!inShop)+'</div>'
+     +(inShop?'':'<div class="sysRow"><span>先回城找補給商人</span>'+sysBtn('回最近城鎮','returnTown')+'</div>')
+     +'<p class="sysNote">彈藥與藥水用金幣買，金幣打怪、打敵對巡邏隊掉落。買到的彈藥直接入背包備彈，藥水入背包隨時喝。</p>';
   }else if(sysTab==='codex'){
     var all=['T91 步槍','M110 狙擊槍','M4 卡賓槍','M870 霰彈槍','AK-47','95 式步槍','QBZ-191','SVD 狙擊槍'];
     h=all.map(function(w){var got=sy.collection.indexOf(w)>=0||classDef().weapon===w;
@@ -6514,9 +6795,12 @@ window.__sysAct=function(a){
   else if(a==='buyExo'){if(save.bag.gold>=600){save.bag.gold-=600;sy.exo=true;sy.exoOn=true;toast('外骨骼形態解鎖並啟動（購買保留）');}}
   else if(a==='toggleExo'){sy.exoOn=!sy.exoOn;toast(sy.exoOn?'外骨骼形態啟動':'外骨骼形態解除');}
   else if(a==='joinSquad'){save.clan='海港守備戰隊';toast('已加入海港守備戰隊');}
-  else if(a==='buyAmmo'){if(save.bag.gold>=60){save.bag.gold-=60;player.reserve+=160;updateAmmoHud();toast('彈藥 +160');}}
-  else if(a==='buyFood'){if(save.bag.gold>=35){save.bag.gold-=35;player.hunger=100;player.thirst=100;toast('食物飲水補給完成');}}
-  else if(a==='buyMed'){if(save.bag.gold>=45){save.bag.gold-=45;save.bag.medkit++;toast('醫療包入背包（'+save.bag.medkit+'）');}}
+  else if(a.indexOf('buy:')===0){buySupply(a.slice(4));}
+  else if(a==='gotoShop'){sysTab='shop';}
+  else if(a==='usePotion'){usePotion();}
+  else if(a==='buyAmmo'){buySupply('ammo160');}
+  else if(a==='buyFood'){buySupply('food');}
+  else if(a==='buyMed'){buySupply('medkit');}
   else if(a==='buySkin'){if(save.bag.gold>=300){save.bag.gold-=300;sy.skin='沙漠塗裝';toast('武器皮膚：沙漠塗裝（購買保留）');}}
   else if(a==='useMedkit'){useMedkit();}
   else if(a==='returnTown'){sysPanel.classList.remove('open');returnToTown();}
@@ -7152,8 +7436,16 @@ function autoStuck(dt,intent){
   }else if(moved>1.2)b.stuckN=0;
 }
 
+function usePotion(){
+  if(save.bag.potion<=0){toast('背包沒有治療藥水 — 回城找補給商人購買（30 金幣）');return false;}
+  if(player.hp>=player.maxHp){toast('血量已滿');return false;}
+  save.bag.potion--;player.hp=Math.min(player.maxHp,player.hp+45);
+  updateHpHud();updateMetaHud();persist();sfx.pickup();
+  dropFeed('喝下治療藥水：生命 +45（剩 '+save.bag.potion+' 瓶）','#9fe8a8');
+  return true;
+}
 function useMedkit(){
-  if(save.bag.medkit<=0){toast('背包沒有醫療包 — 打怪掉落或回城購買');return false;}
+  if(save.bag.medkit<=0){toast('背包沒有醫療包 — 打怪掉落或回城找補給商人購買');return false;}
   if(player.hp>=player.maxHp&&!player.bleed){toast('血量已滿');return false;}
   save.bag.medkit--;player.hp=Math.min(player.maxHp,player.hp+60);player.bleed=false;
   updateHpHud();updateMetaHud();persist();sfx.pickup();
@@ -7207,9 +7499,15 @@ function drawMinimap(){
   });
   npcs.forEach(function(n){
     if(n.dead)return;
-    if(n.side==='enemy'&&n.alert<0.6&&performance.now()/1000>game.markedUntil)return;
-    g.beginPath();g.arc(mx(n.pos.x),mz(n.pos.z),n.boss?6:3.4,0,Math.PI*2);
-    g.fillStyle=n.side==='friendly'?'#9fd4ff':'#ff5a3c';g.fill();
+    var show=n.companion||n.faction||n.merchant||n.side==='friendly'
+      ||n.alert>=0.6||performance.now()/1000<=game.markedUntil;
+    if(!show)return;
+    var r=n.boss?6:(n.companion||n.faction?4.6:(n.merchant?4.2:3.4));
+    g.beginPath();g.arc(mx(n.pos.x),mz(n.pos.z),r,0,Math.PI*2);
+    g.fillStyle=n.merchant?'#ffd35c':(n.companion?'#57b6ff':(n.faction?'#ff8c2e'
+      :(n.side==='friendly'?'#9fd4ff':'#ff5a3c')));g.fill();
+    if(n.companion||n.faction||n.merchant){
+      g.strokeStyle='rgba(255,255,255,0.85)';g.lineWidth=1.2;g.stroke();}
   });
   /* player arrow */
   g.save();g.translate(mx(player.pos.x),mz(player.pos.z));g.rotate(-player.yaw);
@@ -7517,9 +7815,14 @@ function update(dt,now){
     var d=player.pos.distanceTo(it.pos);
     if(d<nearD){nearD=d;nearLoot=it;}
   });
+  var _mer=merchantNpc();
+  merchantNear=!!(_mer&&_mer.pos.distanceTo(player.pos)<5.5);
   if(nearLoot){
     btnInteract.style.display='flex';
     btnInteract.textContent='拾取：'+nearLoot.label+(isTouch?'':'（F）');
+  }else if(merchantNear){
+    btnInteract.style.display='flex';
+    btnInteract.textContent='補給商人：買彈藥／藥水'+(isTouch?'':'（F）');
   }else btnInteract.style.display='none';
   checkMission(dt);
   if(frameNo%2===0)updateCompass();
@@ -7601,6 +7904,27 @@ setTimeout(function(){frame();},40);
 window.GAME={player:player,npcs:npcs,game:game,save:save,deployToZone:deployToZone,camera:camera,scene:scene,openSys:openSys,spawnNPC:spawnNPC,
   openStrategicMap:openStrategicMap,invasionTick:invasionTick,shoot:playerShoot,
   damageNPC:damageNPC,returnToTown:returnToTown,spawnBossEvent:spawnBossEvent,playerDie:playerDie,
+  buySupply:buySupply,usePotion:usePotion,openShop:function(){openSysTab('shop');},
+  squadInfo:function(){
+    var m=merchantNpc();
+    var patrol=npcs.filter(function(n){return n.faction&&!n.dead;});
+    return {companions:COMPANION_DEFS.map(function(d,i){
+        var mate=null;
+        npcs.forEach(function(n){if(n.companion&&n.companionIdx===i&&!n.dead)mate=n;});
+        return mate?{name:mate.name,role:mate.role,hp:Math.ceil(mate.hp),maxHp:mate.maxHp,
+          dist:Math.round(mate.pos.distanceTo(player.pos)),state:mate.state,
+          target:!!mate.target,x:Math.round(mate.pos.x),z:Math.round(mate.pos.z)}
+          :{name:d.name,role:d.role,missing:true};}),
+      faction:patrol.length,
+      factionDist:patrol.length?Math.round(Math.min.apply(null,patrol.map(function(n){return n.pos.distanceTo(player.pos);}))) : -1,
+      factionList:patrol.map(function(n){return {name:n.name,dist:Math.round(n.pos.distanceTo(player.pos)),
+        state:n.state,target:n.target==='player'?'player':(n.target?n.target.name:null)};}),
+      hunt:npcs.filter(function(n){return n.hunt&&n.side==='enemy'&&!n.dead;}).length,
+      garrison:npcs.filter(function(n){return n.side==='friendly'&&!n.companion&&!n.merchant&&!n.dead;}).length,
+      merchant:m?{name:m.name,dist:Math.round(m.pos.distanceTo(player.pos))}:null,
+      gold:save.bag.gold,reserve:player.reserve,ammo:player.ammo,
+      potion:save.bag.potion,medkit:save.bag.medkit,atShop:atSupplyShop(),
+      queue:spawnQueue.length};},
   autoState:autoState,openMenuWheel:openMenuWheel,closeMenuWheel:closeMenuWheel,spawnLoot:spawnLoot,lootItems:lootItems,
   menuIsOpen:menuIsOpen,toggleAutoAssist:toggleAutoAssist,startReload:startReload,
   setReloadPhase:function(frac){if(player.reloading<=0)startReload();
